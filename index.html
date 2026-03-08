@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Urban Green Space DSS</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+</head>
+
+<body>
+
+<h1>Urban Green Space Optimization DSS</h1>
+
+<div class="container">
+
+    <div class="panel" style="grid-column: span 2;">
+        <h2>Map of Candidate Sites</h2>
+        <div id="map"></div>
+    </div>
+
+    <!-- Panel 1 -->
+    <div class="panel">
+        <h2>Enter Site Details</h2>
+
+        <input type="text" id="name" placeholder="Site Name">
+        <input type="number" id="env" placeholder="Environmental Score (0-100)">
+        <input type="number" id="social" placeholder="Population Served">
+        <input type="number" id="cost" placeholder="Cost (Millions)">
+
+        <button onclick="addSite()">Add Site</button>
+        <button onclick="clearAll()">Clear All</button>
+
+        <p id="inputWarning"></p>
+
+        <h3>Added Sites</h3>
+        <div id="siteList"></div>
+    </div>
+
+    <!-- Panel 2 -->
+    <div class="panel">
+        <h2>Set Weights (Must Sum to 1)</h2>
+
+        <label>Environmental: <span id="envVal">0.4</span></label>
+        <input type="range" id="w_env" min="0" max="1" step="0.01" value="0.4" oninput="updateWeights()">
+
+        <label>Social: <span id="socialVal">0.35</span></label>
+        <input type="range" id="w_social" min="0" max="1" step="0.01" value="0.35" oninput="updateWeights()">
+
+        <label>Cost: <span id="costVal">0.25</span></label>
+        <input type="range" id="w_cost" min="0" max="1" step="0.01" value="0.25" oninput="updateWeights()">
+
+        <p id="weightWarning"></p>
+
+        <h2>Budget</h2>
+        <input type="number" id="budget" placeholder="Total Budget (Millions)">
+        <p id="budgetWarning"></p>
+
+        <button id="calculateBtn" onclick="calculate()">Generate Recommendation</button>
+    </div>
+
+    <!-- Results -->
+    <div class="panel" style="grid-column: span 2;">
+        <h2>Results</h2>
+        <div id="results"></div>
+    </div>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
