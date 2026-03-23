@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Kijani Kenya — Urban Green Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ══ RESET & TOKENS ══════════════════════════════════════════ */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0b1f13;
+  --surface:#122b1a;
+  --surface2:#1a3d26;
+  --border:rgba(80,200,120,0.12);
+  --moss:#4db87a;
+  --sage:#8fd4a8;
+  --lime:#c8f5d8;
+  --sun:#f7a940;
+  --coral:#f06b4d;
+  --sky:#5bc4e8;
+  --text:#e8f7ee;
+  --muted:rgba(232,247,238,0.5);
+  --danger:#e05252;
+  --warn:#f7a940;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Crimson Pro',serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ══ LAYOUT ══════════════════════════════════════════════════ */
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+
+/* ══ SIDEBAR ═════════════════════════════════════════════════ */
+.sidebar{
+  background:linear-gradient(180deg,#0d2418 0%,#091910 100%);
+  border-right:1px solid var(--border);
+  padding:1.75rem 1.25rem;
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+  display:flex;flex-direction:column;
+}
+.logo{display:flex;align-items:center;gap:.75rem;margin-bottom:2.5rem;text-decoration:none}
+.logo-icon{width:38px;height:38px;background:var(--moss);border-radius:.6rem;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.logo-text{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;color:var(--text);line-height:1.1}
+.logo-text span{color:var(--moss);display:block;font-size:.7rem;font-weight:400;letter-spacing:.12em;text-transform:uppercase}
+.nav-section{font-size:.65rem;text-transform:uppercase;letter-spacing:.15em;color:var(--muted);margin:1.5rem 0 .5rem .5rem}
+.nav-link{display:flex;align-items:center;gap:.75rem;padding:.6rem .75rem;border-radius:.5rem;color:rgba(232,247,238,.65);text-decoration:none;font-family:'Syne',sans-serif;font-size:.82rem;font-weight:600;letter-spacing:.02em;transition:all .18s;cursor:pointer;border:none;background:none;width:100%;text-align:left;margin-bottom:2px}
+.nav-link:hover{background:rgba(77,184,122,.1);color:var(--moss)}
+.nav-link.active{background:rgba(77,184,122,.15);color:var(--moss);border-left:3px solid var(--moss)}
+.nav-link .icon{font-size:1rem;width:20px;text-align:center}
+.nav-badge{margin-left:auto;background:var(--danger);color:#fff;font-size:.65rem;font-family:'Syne',sans-serif;padding:.1rem .4rem;border-radius:.75rem;min-width:18px;text-align:center}
+.sidebar-footer{margin-top:auto;padding-top:1.5rem;border-top:1px solid var(--border)}
+.user-pill{display:flex;align-items:center;gap:.75rem;padding:.75rem;background:var(--surface);border-radius:.6rem}
+.user-avatar{width:34px;height:34px;border-radius:50%;background:var(--moss);color:var(--bg);font-family:'Syne',sans-serif;font-weight:800;font-size:.85rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.user-info{min-width:0}
+.user-name{font-family:'Syne',sans-serif;font-size:.82rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role{font-size:.72rem;color:var(--moss);text-transform:uppercase;letter-spacing:.08em}
+
+/* ══ MAIN CONTENT ════════════════════════════════════════════ */
+.main{display:flex;flex-direction:column;min-height:100vh}
+.topbar{
+  background:rgba(11,31,19,.9);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:50;
+}
+.page-title{font-family:'Syne',sans-serif;font-size:1.25rem;font-weight:800}
+.topbar-right{display:flex;align-items:center;gap:1rem}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.55rem 1.25rem;border-radius:.45rem;font-family:'Syne',sans-serif;font-size:.8rem;font-weight:700;letter-spacing:.04em;border:none;cursor:pointer;transition:all .18s;text-decoration:none}
+.btn-primary{background:var(--moss);color:var(--bg)}
+.btn-primary:hover{background:#3da668;transform:translateY(-1px)}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn-outline:hover{border-color:var(--moss);color:var(--moss)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-sm{padding:.35rem .85rem;font-size:.75rem}
+.content{padding:2rem;flex:1}
+
+/* ══ PAGES (show/hide) ═══════════════════════════════════════ */
+.page{display:none}
+.page.active{display:block}
+
+/* ══ STATS GRID ══════════════════════════════════════════════ */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem}
+.stat-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:.85rem;
+  padding:1.4rem 1.25rem;position:relative;overflow:hidden;transition:border-color .2s;
+}
+.stat-card:hover{border-color:rgba(77,184,122,.3)}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--moss);opacity:0;transition:opacity .2s}
+.stat-card:hover::after{opacity:1}
+.stat-value{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;line-height:1;margin-bottom:.25rem}
+.stat-label{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-family:'Syne',sans-serif}
+.stat-sub{font-size:.82rem;color:var(--sage);margin-top:.4rem}
+.stat-icon{position:absolute;top:1rem;right:1.25rem;font-size:1.8rem;opacity:.25}
+.stat-card.warn{border-color:rgba(247,169,64,.2)}
+.stat-card.warn::after{background:var(--warn);opacity:1}
+.stat-card.danger{border-color:rgba(224,82,82,.2)}
+.stat-card.danger::after{background:var(--danger);opacity:1}
+
+/* ══ SITES TABLE ═════════════════════════════════════════════ */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:.85rem;margin-bottom:1.5rem;overflow:hidden}
+.card-header{padding:1.25rem 1.5rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.card-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:.75rem 1.5rem;font-family:'Syne',sans-serif;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);border-bottom:1px solid var(--border)}
+td{padding:.85rem 1.5rem;font-size:.9rem;border-bottom:1px solid rgba(80,200,120,0.06);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(77,184,122,.04)}
+
+/* ══ PROGRESS BAR ════════════════════════════════════════════ */
+.progress-wrap{display:flex;align-items:center;gap:.75rem}
+.progress-bar{flex:1;height:6px;background:rgba(77,184,122,.1);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--moss),var(--sage));transition:width .6s ease}
+.progress-fill.warn{background:linear-gradient(90deg,var(--warn),#ffc85a)}
+.progress-fill.danger{background:linear-gradient(90deg,var(--coral),#f08060)}
+.progress-pct{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--sage);min-width:38px;text-align:right}
+
+/* ══ BADGES ══════════════════════════════════════════════════ */
+.badge{display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .65rem;border-radius:1rem;font-family:'Syne',sans-serif;font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.badge-active{background:rgba(77,184,122,.15);color:var(--moss);border:1px solid rgba(77,184,122,.25)}
+.badge-planning{background:rgba(91,196,232,.12);color:var(--sky);border:1px solid rgba(91,196,232,.2)}
+.badge-complete{background:rgba(232,247,238,.08);color:var(--lime);border:1px solid rgba(232,247,238,.15)}
+.badge-warn{background:rgba(247,169,64,.12);color:var(--warn);border:1px solid rgba(247,169,64,.25)}
+.badge-danger{background:rgba(224,82,82,.12);color:var(--danger);border:1px solid rgba(224,82,82,.25)}
+
+/* ══ ALERT CARDS ═════════════════════════════════════════════ */
+.alerts-list{display:flex;flex-direction:column;gap:.75rem;padding:1.25rem 1.5rem}
+.alert-item{display:flex;gap:1rem;padding:1rem 1.25rem;border-radius:.65rem;align-items:flex-start}
+.alert-item.warning{background:rgba(247,169,64,.08);border:1px solid rgba(247,169,64,.2)}
+.alert-item.danger{background:rgba(224,82,82,.08);border:1px solid rgba(224,82,82,.2)}
+.alert-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:.3rem}
+.alert-item.warning .alert-dot{background:var(--warn)}
+.alert-item.danger .alert-dot{background:var(--danger)}
+.alert-msg{font-size:.9rem;line-height:1.5;flex:1}
+.alert-meta{font-size:.78rem;color:var(--muted);margin-top:.3rem;font-family:'Syne',sans-serif}
+
+/* ══ CHART BARS ══════════════════════════════════════════════ */
+.county-chart{display:flex;flex-direction:column;gap:.6rem;padding:1.25rem 1.5rem}
+.county-row{display:flex;align-items:center;gap:1rem}
+.county-name{font-family:'Syne',sans-serif;font-size:.78rem;font-weight:600;width:120px;flex-shrink:0}
+.county-bar-wrap{flex:1;height:22px;background:rgba(77,184,122,.08);border-radius:.25rem;overflow:hidden}
+.county-bar{height:100%;background:linear-gradient(90deg,var(--moss),var(--sage));border-radius:.25rem;display:flex;align-items:center;padding-left:.5rem;transition:width .8s ease}
+.county-count{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--sage);min-width:60px;text-align:right}
+
+/* ══ FORMS ═══════════════════════════════════════════════════ */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.form-group{display:flex;flex-direction:column;gap:.4rem}
+.form-group.full{grid-column:1/-1}
+label{font-family:'Syne',sans-serif;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+input,select,textarea{background:var(--bg);border:1px solid var(--border);border-radius:.45rem;padding:.65rem .9rem;color:var(--text);font-family:'Crimson Pro',serif;font-size:.95rem;outline:none;transition:border-color .18s;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--moss);box-shadow:0 0 0 3px rgba(77,184,122,.1)}
+select option{background:var(--bg)}
+textarea{resize:vertical;min-height:80px}
+.form-actions{display:flex;gap:.75rem;justify-content:flex-end;margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--border)}
+
+/* ══ MODAL ═══════════════════════════════════════════════════ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:200;display:none;align-items:center;justify-content:center;padding:2rem}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:1rem;width:100%;max-width:620px;max-height:90vh;overflow-y:auto}
+.modal-header{padding:1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800}
+.modal-close{background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer;line-height:1;transition:color .18s}
+.modal-close:hover{color:var(--text)}
+.modal-body{padding:1.5rem}
+
+/* ══ LOGIN ═══════════════════════════════════════════════════ */
+#login-screen{
+  position:fixed;inset:0;background:var(--bg);
+  display:flex;align-items:center;justify-content:center;z-index:500;
+  background:radial-gradient(ellipse at 30% 50%,rgba(77,184,122,.08) 0%,transparent 60%),var(--bg);
+}
+.login-card{width:420px;background:var(--surface);border:1px solid var(--border);border-radius:1.25rem;padding:2.5rem;animation:fadeUp .4s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.login-logo{text-align:center;margin-bottom:2rem}
+.login-logo .icon{font-size:2.5rem;display:block;margin-bottom:.75rem}
+.login-logo h1{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800}
+.login-logo p{color:var(--muted);font-size:.95rem;margin-top:.3rem}
+.login-footer{margin-top:1.25rem;text-align:center;font-size:.8rem;color:var(--muted);line-height:1.6}
+.login-footer code{background:var(--bg);padding:.1rem .4rem;border-radius:.25rem;font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--sage)}
+.error-msg{background:rgba(224,82,82,.1);border:1px solid rgba(224,82,82,.25);color:var(--danger);padding:.75rem 1rem;border-radius:.45rem;font-size:.88rem;margin-bottom:1rem;display:none}
+.success-msg{background:rgba(77,184,122,.1);border:1px solid rgba(77,184,122,.25);color:var(--moss);padding:.75rem 1rem;border-radius:.45rem;font-size:.88rem;margin-bottom:1rem;display:none}
+
+/* ══ DETAIL VIEW ═════════════════════════════════════════════ */
+.site-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem}
+.detail-block{background:var(--surface2);border-radius:.65rem;padding:1.1rem}
+.detail-label{font-family:'Syne',sans-serif;font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:.4rem}
+.detail-value{font-size:1.05rem;font-weight:600}
+.big-number{font-family:'Syne',sans-serif;font-size:2.2rem;font-weight:800;color:var(--moss)}
+
+/* ══ REPORTS FEED ════════════════════════════════════════════ */
+.report-card{background:var(--surface2);border-radius:.65rem;padding:1.2rem;margin-bottom:.75rem;border-left:3px solid var(--moss)}
+.report-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.5rem}
+.report-site{font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700}
+.report-date{font-size:.78rem;color:var(--muted);font-family:'Syne',sans-serif}
+.report-stats{display:flex;gap:1.5rem;margin:.5rem 0}
+.report-stat{font-size:.82rem}
+.report-stat span{color:var(--moss);font-weight:600;font-family:'Syne',sans-serif}
+.report-challenge{font-size:.85rem;color:var(--muted);font-style:italic;margin-top:.4rem}
+
+/* ══ EMPTY STATE ═════════════════════════════════════════════ */
+.empty{text-align:center;padding:3rem;color:var(--muted)}
+.empty-icon{font-size:3rem;margin-bottom:1rem;opacity:.5}
+.empty-text{font-size:1rem}
+
+/* ══ FILTER BAR ══════════════════════════════════════════════ */
+.filter-bar{display:flex;gap:.75rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.filter-select{background:var(--surface);border:1px solid var(--border);border-radius:.45rem;padding:.5rem .85rem;color:var(--text);font-family:'Syne',sans-serif;font-size:.78rem;font-weight:600;cursor:pointer;outline:none}
+.filter-select:focus{border-color:var(--moss)}
+.search-input{background:var(--surface);border:1px solid var(--border);border-radius:.45rem;padding:.5rem 1rem;color:var(--text);font-family:'Crimson Pro',serif;font-size:.9rem;outline:none;min-width:220px}
+.search-input:focus{border-color:var(--moss)}
+
+/* ══ TOAST ═══════════════════════════════════════════════════ */
+#toast{position:fixed;bottom:2rem;right:2rem;background:var(--surface);border:1px solid var(--border);border-radius:.65rem;padding:1rem 1.25rem;font-family:'Syne',sans-serif;font-size:.85rem;font-weight:600;z-index:999;transform:translateY(100px);opacity:0;transition:all .3s;max-width:340px}
+#toast.show{transform:translateY(0);opacity:1}
+#toast.success{border-color:var(--moss);color:var(--moss)}
+#toast.error{border-color:var(--danger);color:var(--danger)}
+
+/* ══ ANIMATIONS ══════════════════════════════════════════════ */
+.fade-in{animation:fadeIn .35s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ══ RESPONSIVE ══════════════════════════════════════════════ */
+@media(max-width:900px){
+  .app{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .site-detail-grid{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN SCREEN ════════════════════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <span class="icon">🌳</span>
+      <h1>Kijani Kenya</h1>
+      <p>Urban Green Progress Tracker</p>
+    </div>
+    <div id="login-error" class="error-msg"></div>
+    <div class="form-group" style="margin-bottom:1rem">
+      <label>Email Address</label>
+      <input type="email" id="login-email" placeholder="you@kijani.ke" value="amina@kijani.ke"/>
+    </div>
+    <div class="form-group" style="margin-bottom:1.5rem">
+      <label>Password</label>
+      <input type="password" id="login-password" placeholder="••••••••" value="Admin2026!"/>
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:.8rem" onclick="doLogin()">Sign In →</button>
+    <div class="login-footer">
+      <strong>Demo accounts</strong><br/>
+      Admin: <code>amina@kijani.ke</code> / <code>Admin2026!</code><br/>
+      Officer: <code>james@kijani.ke</code> / <code>Officer123</code><br/>
+      Public: <code>public@kijani.ke</code> / <code>Public123</code>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP SHELL ════════════════════════════════════════════════ -->
+<div class="app" id="app-shell" style="display:none">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <a class="logo" href="#">
+      <div class="logo-icon">🌿</div>
+      <div class="logo-text">Kijani Kenya<span>Green Tracker</span></div>
+    </a>
+
+    <span class="nav-section">Overview</span>
+    <button class="nav-link active" data-page="dashboard" onclick="navigate('dashboard')">
+      <span class="icon">📊</span> Dashboard
+    </button>
+    <button class="nav-link" data-page="alerts" onclick="navigate('alerts')">
+      <span class="icon">🔔</span> Alerts <span class="nav-badge" id="alert-badge">2</span>
+    </button>
+
+    <span class="nav-section">Planting Sites</span>
+    <button class="nav-link" data-page="sites" onclick="navigate('sites')">
+      <span class="icon">🗺️</span> All Sites
+    </button>
+    <button class="nav-link" data-page="add-site" onclick="navigate('add-site')" id="nav-add-site">
+      <span class="icon">➕</span> Add Site
+    </button>
+
+    <span class="nav-section">Field Work</span>
+    <button class="nav-link" data-page="reports" onclick="navigate('reports')">
+      <span class="icon">📋</span> Field Reports
+    </button>
+    <button class="nav-link" data-page="submit-report" onclick="navigate('submit-report')" id="nav-submit-report">
+      <span class="icon">📝</span> Submit Report
+    </button>
+
+    <span class="nav-section" id="nav-section-admin">Management</span>
+    <button class="nav-link" data-page="users" onclick="navigate('users')" id="nav-users">
+      <span class="icon">👥</span> Users
+    </button>
+    <button class="nav-link" data-page="docs" onclick="navigate('docs')">
+      <span class="icon">📖</span> API Docs
+    </button>
+
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        <div class="user-avatar" id="sidebar-avatar">AW</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebar-name">Loading...</div>
+          <div class="user-role" id="sidebar-role">—</div>
+        </div>
+      </div>
+      <button class="btn btn-outline btn-sm" style="width:100%;margin-top:.75rem;justify-content:center" onclick="logout()">Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar">
+      <h1 class="page-title" id="topbar-title">Dashboard</h1>
+      <div class="topbar-right">
+        <button class="btn btn-outline btn-sm" onclick="navigate('docs')">📖 API Docs</button>
+        <button class="btn btn-primary btn-sm" id="topbar-action" onclick="navigate('submit-report')">+ Submit Report</button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ── DASHBOARD PAGE ─────────────────────────────────── -->
+      <div class="page active" id="page-dashboard">
+        <div class="stats-grid" id="stats-grid">
+          <div class="stat-card fade-in"><div class="stat-icon">🗺️</div><div class="stat-value" id="s-sites">—</div><div class="stat-label">Total Sites</div><div class="stat-sub" id="s-active">— active</div></div>
+          <div class="stat-card fade-in"><div class="stat-icon">🌳</div><div class="stat-value" id="s-planted">—</div><div class="stat-label">Trees Planted</div><div class="stat-sub" id="s-progress">— of target</div></div>
+          <div class="stat-card fade-in"><div class="stat-icon">💚</div><div class="stat-value" id="s-survival">—%</div><div class="stat-label">Survival Rate</div><div class="stat-sub" id="s-surviving">— surviving</div></div>
+          <div class="stat-card fade-in" id="s-alert-card"><div class="stat-icon">🔔</div><div class="stat-value" id="s-alerts">—</div><div class="stat-label">Open Alerts</div><div class="stat-sub">Requires attention</div></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:1.5rem">
+          <!-- Sites table -->
+          <div class="card fade-in">
+            <div class="card-header">
+              <span class="card-title">🗺️ Planting Sites Overview</span>
+              <button class="btn btn-outline btn-sm" onclick="navigate('sites')">View All</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Site</th><th>Progress</th><th>Survival</th><th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-sites-tbody">
+                <tr><td colspan="4" style="text-align:center;color:var(--muted);padding:2rem">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- County chart + Alerts -->
+          <div style="display:flex;flex-direction:column;gap:1.5rem">
+            <div class="card fade-in">
+              <div class="card-header"><span class="card-title">📍 Trees by County</span></div>
+              <div class="county-chart" id="county-chart">
+                <div style="color:var(--muted);font-size:.9rem;text-align:center;padding:1rem">Loading...</div>
+              </div>
+            </div>
+            <div class="card fade-in">
+              <div class="card-header"><span class="card-title">🔔 Active Alerts</span><span class="badge badge-danger" id="alert-count-badge">—</span></div>
+              <div id="dashboard-alerts-list" style="padding:.75rem 1.5rem 1.25rem">
+                <div style="color:var(--muted);font-size:.9rem">Loading...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SITES PAGE ─────────────────────────────────────── -->
+      <div class="page" id="page-sites">
+        <div class="filter-bar">
+          <input type="text" class="search-input" placeholder="🔍 Search sites..." id="sites-search" oninput="renderSitesPage()"/>
+          <select class="filter-select" id="sites-status-filter" onchange="renderSitesPage()">
+            <option value="">All Statuses</option>
+            <option value="active">Active</option>
+            <option value="planning">Planning</option>
+            <option value="complete">Complete</option>
+          </select>
+          <select class="filter-select" id="sites-county-filter" onchange="renderSitesPage()">
+            <option value="">All Counties</option>
+            <option>Nairobi</option><option>Mombasa</option><option>Kisumu</option>
+            <option>Nakuru</option><option>Uasin Gishu</option>
+          </select>
+          <select class="filter-select" id="sites-alert-filter" onchange="renderSitesPage()">
+            <option value="">All Sites</option>
+            <option value="alert">⚠️ With Alerts Only</option>
+          </select>
+        </div>
+        <div class="card">
+          <table>
+            <thead>
+              <tr>
+                <th>Site Name</th><th>County</th><th>Type</th>
+                <th>Progress</th><th>Survival</th><th>Last Update</th><th>Status</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="sites-tbody">
+              <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:2rem">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── SITE DETAIL PAGE ───────────────────────────────── -->
+      <div class="page" id="page-site-detail">
+        <button class="btn btn-outline btn-sm" style="margin-bottom:1.5rem" onclick="navigate('sites')">← Back to Sites</button>
+        <div id="site-detail-content"></div>
+      </div>
+
+      <!-- ── ADD SITE PAGE ──────────────────────────────────── -->
+      <div class="page" id="page-add-site">
+        <div class="card">
+          <div class="card-header"><span class="card-title">➕ Register New Planting Site</span></div>
+          <div class="modal-body">
+            <div id="add-site-msg" class="success-msg"></div>
+            <div id="add-site-err" class="error-msg"></div>
+            <div class="form-grid">
+              <div class="form-group full">
+                <label>Site Name *</label>
+                <input type="text" id="ns-name" placeholder="e.g. Uhuru Park Extension"/>
+              </div>
+              <div class="form-group">
+                <label>County *</label>
+                <select id="ns-county">
+                  <option value="">Select county</option>
+                  <option>Nairobi</option><option>Mombasa</option><option>Kisumu</option>
+                  <option>Nakuru</option><option>Uasin Gishu</option><option>Machakos</option>
+                  <option>Kiambu</option><option>Murang'a</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Sub-County</label>
+                <input type="text" id="ns-sub" placeholder="e.g. Westlands"/>
+              </div>
+              <div class="form-group">
+                <label>Site Type *</label>
+                <select id="ns-type">
+                  <option value="">Select type</option>
+                  <option value="forest_corridor">Forest Corridor</option>
+                  <option value="urban_park">Urban Park</option>
+                  <option value="road_corridor">Road Corridor</option>
+                  <option value="wetland_mangrove">Wetland / Mangrove</option>
+                  <option value="school_greening">School Greening</option>
+                  <option value="community_garden">Community Garden</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Target Trees *</label>
+                <input type="number" id="ns-target" placeholder="e.g. 2000" min="1"/>
+              </div>
+              <div class="form-group">
+                <label>Area (hectares)</label>
+                <input type="number" id="ns-area" placeholder="e.g. 5.5" step="0.1"/>
+              </div>
+              <div class="form-group">
+                <label>Latitude *</label>
+                <input type="number" id="ns-lat" placeholder="-1.2921" step="any"/>
+              </div>
+              <div class="form-group">
+                <label>Longitude *</label>
+                <input type="number" id="ns-lng" placeholder="36.8219" step="any"/>
+              </div>
+              <div class="form-group">
+                <label>Start Date *</label>
+                <input type="date" id="ns-start"/>
+              </div>
+              <div class="form-group">
+                <label>Target Completion Date</label>
+                <input type="date" id="ns-end"/>
+              </div>
+              <div class="form-group full">
+                <label>Species (comma-separated)</label>
+                <input type="text" id="ns-species" placeholder="e.g. Croton megalocarpus, African Olive"/>
+              </div>
+              <div class="form-group full">
+                <label>Notes</label>
+                <textarea id="ns-notes" placeholder="Any relevant notes about the site..."></textarea>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-outline" onclick="navigate('sites')">Cancel</button>
+              <button class="btn btn-primary" onclick="submitNewSite()">Register Site →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── REPORTS PAGE ───────────────────────────────────── -->
+      <div class="page" id="page-reports">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📋 Field Reports</span>
+            <button class="btn btn-primary btn-sm" onclick="navigate('submit-report')">+ Submit Report</button>
+          </div>
+          <div id="reports-list" style="padding:1.25rem 1.5rem">
+            <div style="color:var(--muted)">Loading...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SUBMIT REPORT PAGE ─────────────────────────────── -->
+      <div class="page" id="page-submit-report">
+        <div class="card">
+          <div class="card-header"><span class="card-title">📝 Submit Field Report</span></div>
+          <div class="modal-body">
+            <div id="report-msg" class="success-msg"></div>
+            <div id="report-err" class="error-msg"></div>
+            <div class="form-grid">
+              <div class="form-group full">
+                <label>Planting Site *</label>
+                <select id="rpt-site"></select>
+              </div>
+              <div class="form-group">
+                <label>Trees Planted Today *</label>
+                <input type="number" id="rpt-planted" placeholder="e.g. 150" min="0"/>
+              </div>
+              <div class="form-group">
+                <label>Trees That Died (cumulative)</label>
+                <input type="number" id="rpt-died" placeholder="e.g. 12" min="0" value="0"/>
+              </div>
+              <div class="form-group">
+                <label>Weather Conditions</label>
+                <input type="text" id="rpt-weather" placeholder="e.g. Sunny, 28°C"/>
+              </div>
+              <div class="form-group">
+                <label>Soil Condition</label>
+                <input type="text" id="rpt-soil" placeholder="e.g. Good, moist"/>
+              </div>
+              <div class="form-group full">
+                <label>Challenges Encountered</label>
+                <textarea id="rpt-challenges" placeholder="Any obstacles, issues, or observations..."></textarea>
+              </div>
+              <div class="form-group">
+                <label>Number of Photos Taken</label>
+                <input type="number" id="rpt-photos" placeholder="0" min="0" value="0"/>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-outline" onclick="navigate('reports')">Cancel</button>
+              <button class="btn btn-primary" onclick="submitReport()">Submit Report →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ALERTS PAGE ────────────────────────────────────── -->
+      <div class="page" id="page-alerts">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🔔 Active Alerts</span>
+            <span class="badge badge-danger" id="alerts-page-count">—</span>
+          </div>
+          <div class="alerts-list" id="alerts-list-full">
+            <div style="color:var(--muted)">Loading...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── USERS PAGE ─────────────────────────────────────── -->
+      <div class="page" id="page-users">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">👥 Team Members</span>
+            <button class="btn btn-primary btn-sm" onclick="openAddUser()">+ Add User</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Email</th><th>Role</th><th>County</th><th>Joined</th></tr>
+            </thead>
+            <tbody id="users-tbody">
+              <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:2rem">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── API DOCS PAGE ──────────────────────────────────── -->
+      <div class="page" id="page-docs">
+        <div style="max-width:860px">
+
+          <div class="card fade-in" style="margin-bottom:1.5rem">
+            <div class="card-header"><span class="card-title">📖 Kijani Kenya — API Reference</span></div>
+            <div class="modal-body">
+              <p style="color:var(--muted);line-height:1.7;margin-bottom:1rem">
+                The Kijani Kenya API solves the problem of <strong style="color:var(--text)">fragmented, manual urban tree planting tracking</strong> across Kenya's counties.
+                Field officers previously used paper forms and WhatsApp messages. This REST API centralises all planting data,
+                automatically raises survival rate alerts, and provides transparent public progress dashboards.
+              </p>
+              <div style="background:var(--bg);border:1px solid var(--border);border-radius:.5rem;padding:1rem;font-family:'JetBrains Mono',monospace;font-size:.82rem;color:var(--moss)">
+                Base URL: http://localhost:3000/api
+              </div>
+            </div>
+          </div>
+
+          <!-- AUTH -->
+          <div class="card fade-in" style="margin-bottom:1rem">
+            <div class="card-header" style="cursor:pointer" onclick="toggleSection('auth-body')">
+              <span class="card-title">🔐 Authentication</span><span style="color:var(--muted)">▼</span>
+            </div>
+            <div id="auth-body" class="modal-body">
+              <div style="margin-bottom:1.5rem">
+                <div style="display:flex;gap:.75rem;align-items:center;margin-bottom:.75rem">
+                  <span class="badge badge-warn" style="font-size:.75rem">POST</span>
+                  <code style="font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--sage)">/api/auth/login</code>
+                  <span style="color:var(--muted);font-size:.85rem">— Obtain JWT token</span>
+                </div>
+                <pre style="background:var(--bg);border:1px solid var(--border);border-radius:.45rem;padding:1rem;font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--lime);overflow-x:auto">// Request body
+{ "email": "amina@kijani.ke", "password": "Admin2026!" }
+
+// Response
+{ "token": "eyJhbGci...", "expires_in": 28800, "user": { "id": "usr_001", "role": "admin" } }
+
+// Use in all subsequent requests:
+Authorization: Bearer &lt;token&gt;</pre>
+              </div>
+              <div>
+                <div style="display:flex;gap:.75rem;align-items:center;margin-bottom:.75rem">
+                  <span class="badge badge-active" style="font-size:.75rem">GET</span>
+                  <code style="font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--sage)">/api/auth/me</code>
+                  <span style="color:var(--muted);font-size:.85rem">— Get current user profile</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SITES -->
+          <div class="card fade-in" style="margin-bottom:1rem">
+            <div class="card-header" style="cursor:pointer" onclick="toggleSection('sites-body')">
+              <span class="card-title">🗺️ Planting Sites</span><span style="color:var(--muted)">▼</span>
+            </div>
+            <div id="sites-body" class="modal-body">
+              <table style="font-size:.85rem">
+                <thead><tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="badge badge-active">GET</span></td><td><code style="font-family:'JetBrains Mono',monospace">/api/sites</code></td><td>Any</td><td>List all sites. Filter: ?county=Nairobi&status=active&alert=true</td></tr>
+                  <tr><td><span class="badge badge-active">GET</span></td><td><code style="font-family:'JetBrains Mono',monospace">/api/sites/:id</code></td><td>Any</td><td>Get single site with reports & alerts</td></tr>
+                  <tr><td><span class="badge badge-warn">POST</span></td><td><code style="font-family:'JetBrains Mono',monospace">/api/sites</code></td><td>Officer+</td><td>Register new planting site</td></tr>
+                  <tr><td><span class="badge badge-planning">PATCH</span></td><td><code style="font-family:'JetBrains Mono',monospace">/api/sites/:id/progress</code></td><td>Officer+</td><td>Update planted/surviving counts. Auto-raises alerts.</td></tr>
+                  <tr><td><span class="badge badge-danger">DELETE</span></td><td><code style="font-family:'JetBrains Mono',monospace">/api/sites/:id</code></td><td>Admin</td><td>Remove a site</td></tr>
+                </tbody>
+              </table>
+              <pre style="background:var(--bg);border:1px solid var(--border);border-radius:.45rem;padding:1rem;font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--lime);overflow-x:auto;margin-top:1rem">// PATCH /api/sites/site_001/progress
+{ "planted": 3820, "surviving": 3541, "notes": "Phase 2 underway" }
+
+// Response includes auto-computed fields:
+{ "survival_rate": 92.7, "progress_pct": 76.4, "alert": null }</pre>
+            </div>
+          </div>
+
+          <!-- REPORTS -->
+          <div class="card fade-in" style="margin-bottom:1rem">
+            <div class="card-header" style="cursor:pointer" onclick="toggleSection('reports-body')">
+              <span class="card-title">📋 Field Reports</span><span style="color:var(--muted)">▼</span>
+            </div>
+            <div id="reports-body" class="modal-body">
+              <table style="font-size:.85rem">
+                <thead><tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="badge badge-active">GET</span></td><td><code style="font-family:'JetBrains Mono',monospace">/api/reports</code></td><td>Login</td><td>All reports. Filter: ?site_id=site_001</td></tr>
+                  <tr><td><span class="badge badge-warn">POST</span></td><td><code style="font-family:'JetBrains Mono',monospace">/api/reports</code></td><td>Officer+</td><td>Submit field report. Auto-updates site planted count.</td></tr>
+                </tbody>
+              </table>
+              <pre style="background:var(--bg);border:1px solid var(--border);border-radius:.45rem;padding:1rem;font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--lime);overflow-x:auto;margin-top:1rem">// POST /api/reports
+{
+  "site_id": "site_003",
+  "trees_planted_today": 200,
+  "trees_died": 5,
+  "weather": "Partly cloudy, 29°C",
+  "soil_condition": "Waterlogged — ideal for mangroves",
+  "challenges": "Access road muddy after rain",
+  "photos_count": 6
+}
+// Automatically updates site.planted and triggers alert checks</pre>
+            </div>
+          </div>
+
+          <!-- ALERTS -->
+          <div class="card fade-in" style="margin-bottom:1rem">
+            <div class="card-header" style="cursor:pointer" onclick="toggleSection('alerts-body')">
+              <span class="card-title">🔔 Alerts System</span><span style="color:var(--muted)">▼</span>
+            </div>
+            <div id="alerts-body" class="modal-body">
+              <p style="color:var(--muted);margin-bottom:1rem;font-size:.9rem">Alerts are <strong style="color:var(--text)">automatically generated</strong> when survival rate drops below 85% or a site falls significantly behind schedule. Officers can resolve them.</p>
+              <table style="font-size:.85rem">
+                <thead><tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="badge badge-active">GET</span></td><td><code style="font-family:'JetBrains Mono',monospace">/api/alerts</code></td><td>Login</td><td>All open alerts with site name & county</td></tr>
+                  <tr><td><span class="badge badge-planning">PATCH</span></td><td><code style="font-family:'JetBrains Mono',monospace">/api/alerts/:id/resolve</code></td><td>Officer+</td><td>Mark alert as resolved</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- STATS & DB -->
+          <div class="card fade-in" style="margin-bottom:1rem">
+            <div class="card-header" style="cursor:pointer" onclick="toggleSection('stats-body')">
+              <span class="card-title">📊 Stats & Public Dashboard</span><span style="color:var(--muted)">▼</span>
+            </div>
+            <div id="stats-body" class="modal-body">
+              <p style="color:var(--muted);margin-bottom:1rem;font-size:.9rem"><span class="badge badge-active">GET</span> <code style="font-family:'JetBrains Mono',monospace">/api/stats</code> — No auth required. Powers the public progress dashboard.</p>
+              <pre style="background:var(--bg);border:1px solid var(--border);border-radius:.45rem;padding:1rem;font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--lime);overflow-x:auto">{
+  "summary": {
+    "total_sites": 6, "active_sites": 4, "complete_sites": 1,
+    "total_planted": 11600, "total_target": 19800,
+    "overall_progress": 58.6, "overall_survival": 93.2,
+    "total_area_ha": 48.5, "counties_covered": 4, "open_alerts": 2
+  },
+  "by_county": [{ "county": "Nairobi", "planted": 5020, "sites": 2 }, ...],
+  "by_type": { "forest_corridor": 1, "road_corridor": 2, ... }
+}</pre>
+            </div>
+          </div>
+
+          <!-- DATABASE SCHEMA -->
+          <div class="card fade-in">
+            <div class="card-header" style="cursor:pointer" onclick="toggleSection('db-body')">
+              <span class="card-title">🗄️ Database Schema (PostgreSQL)</span><span style="color:var(--muted)">▼</span>
+            </div>
+            <div id="db-body" class="modal-body">
+              <pre style="background:var(--bg);border:1px solid var(--border);border-radius:.45rem;padding:1rem;font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--lime);overflow-x:auto">-- SITES table
+CREATE TABLE sites (
+  id            VARCHAR(20)  PRIMARY KEY,
+  name          VARCHAR(200) NOT NULL,
+  county        VARCHAR(100) NOT NULL,
+  sub_county    VARCHAR(100),
+  officer_id    VARCHAR(20)  REFERENCES users(id),
+  type          VARCHAR(50)  NOT NULL,      -- forest_corridor, urban_park, road_corridor...
+  status        VARCHAR(20)  DEFAULT 'planning',  -- planning | active | complete
+  target_trees  INTEGER      NOT NULL,
+  planted       INTEGER      DEFAULT 0,
+  surviving     INTEGER      DEFAULT 0,
+  area_ha       DECIMAL(8,2),
+  species       TEXT[],                     -- array of species names
+  start_date    DATE         NOT NULL,
+  target_date   DATE,
+  lat           DECIMAL(10,6), lng DECIMAL(10,6),
+  last_updated  DATE,
+  notes         TEXT,
+  alert         VARCHAR(50),               -- null | survival_rate_low | behind_schedule
+  created_at    TIMESTAMP    DEFAULT NOW()
+);
+
+-- REPORTS table (field submissions)
+CREATE TABLE reports (
+  id                  VARCHAR(20)  PRIMARY KEY,
+  site_id             VARCHAR(20)  REFERENCES sites(id),
+  officer_id          VARCHAR(20)  REFERENCES users(id),
+  date                DATE         NOT NULL,
+  trees_planted_today INTEGER      DEFAULT 0,
+  trees_died          INTEGER      DEFAULT 0,
+  weather             VARCHAR(200),
+  soil_condition      VARCHAR(200),
+  challenges          TEXT,
+  photos_count        INTEGER      DEFAULT 0,
+  submitted_at        TIMESTAMP    DEFAULT NOW()
+);
+
+-- ALERTS table (auto-generated)
+CREATE TABLE alerts (
+  id          VARCHAR(20)  PRIMARY KEY,
+  site_id     VARCHAR(20)  REFERENCES sites(id),
+  type        VARCHAR(50)  NOT NULL,      -- survival_rate_low | behind_schedule
+  message     TEXT         NOT NULL,
+  severity    VARCHAR(20),                -- warning | danger
+  created_at  TIMESTAMP    DEFAULT NOW(),
+  resolved    BOOLEAN      DEFAULT false,
+  resolved_by VARCHAR(20)  REFERENCES users(id),
+  resolved_at TIMESTAMP
+);
+
+-- USERS table
+CREATE TABLE users (
+  id            VARCHAR(20)  PRIMARY KEY,
+  name          VARCHAR(100) NOT NULL,
+  email         VARCHAR(200) UNIQUE NOT NULL,
+  password_hash TEXT         NOT NULL,
+  role          VARCHAR(20)  DEFAULT 'officer',  -- admin | officer | ngo | public
+  county        VARCHAR(100),
+  avatar        VARCHAR(5),
+  joined        DATE         DEFAULT CURRENT_DATE
+);</pre>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ══ ADD USER MODAL ══════════════════════════════════════════ -->
+<div class="modal-overlay" id="add-user-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">➕ Add Team Member</span>
+      <button class="modal-close" onclick="closeAddUser()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="add-user-err" class="error-msg"></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Full Name *</label><input type="text" id="nu-name" placeholder="e.g. Wanjiru Njoki"/></div>
+        <div class="form-group"><label>Email *</label><input type="email" id="nu-email" placeholder="wanjiru@kijani.ke"/></div>
+        <div class="form-group"><label>Password *</label><input type="password" id="nu-password" placeholder="Min 8 chars"/></div>
+        <div class="form-group">
+          <label>Role *</label>
+          <select id="nu-role">
+            <option value="officer">Field Officer</option>
+            <option value="ngo">NGO Partner</option>
+            <option value="public">Public Viewer</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div class="form-group full"><label>County</label><input type="text" id="nu-county" placeholder="e.g. Nairobi"/></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-outline" onclick="closeAddUser()">Cancel</button>
+        <button class="btn btn-primary" onclick="submitAddUser()">Create User →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOAST ═══════════════════════════════════════════════════ -->
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════════════
+const API = 'http://localhost:3000/api';
+let state = {
+  token: null,
+  user: null,
+  stats: null,
+  sites: [],
+  reports: [],
+  alerts: [],
+  users: [],
+  currentPage: 'dashboard',
+};
+
+// ══════════════════════════════════════════════════════════════
+//  AUTH
+// ══════════════════════════════════════════════════════════════
+async function doLogin() {
+  const email    = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  const errEl    = document.getElementById('login-error');
+  errEl.style.display = 'none';
+
+  try {
+    const res  = await fetch(`${API}/auth/login`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email, password}) });
+    const data = await res.json();
+    if (!res.ok) { errEl.textContent = data.error || 'Login failed'; errEl.style.display = 'block'; return; }
+
+    state.token = data.token;
+    state.user  = data.user;
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app-shell').style.display    = 'grid';
+    setupUserUI();
+    await loadAll();
+  } catch {
+    errEl.textContent = 'Cannot connect to server. Make sure the backend is running on port 3000.';
+    errEl.style.display = 'block';
+  }
+}
+
+function logout() {
+  state = { token:null, user:null, stats:null, sites:[], reports:[], alerts:[], users:[], currentPage:'dashboard' };
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app-shell').style.display    = 'none';
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && document.getElementById('login-screen').style.display !== 'none') doLogin(); });
+
+// ══════════════════════════════════════════════════════════════
+//  SETUP UI PER ROLE
+// ══════════════════════════════════════════════════════════════
+function setupUserUI() {
+  document.getElementById('sidebar-avatar').textContent = state.user.avatar || state.user.name.slice(0,2).toUpperCase();
+  document.getElementById('sidebar-name').textContent   = state.user.name;
+  document.getElementById('sidebar-role').textContent   = state.user.role;
+
+  const isPublic  = state.user.role === 'public';
+  const isOfficer = ['officer','ngo','admin'].includes(state.user.role);
+  const isAdmin   = state.user.role === 'admin';
+
+  document.getElementById('nav-add-site').style.display     = isOfficer ? 'flex' : 'none';
+  document.getElementById('nav-submit-report').style.display= isOfficer ? 'flex' : 'none';
+  document.getElementById('nav-users').style.display        = isAdmin   ? 'flex' : 'none';
+  document.getElementById('topbar-action').style.display    = isOfficer ? 'inline-flex' : 'none';
+}
+
+// ══════════════════════════════════════════════════════════════
+//  FETCH HELPERS
+// ══════════════════════════════════════════════════════════════
+async function api(path, method='GET', body=null) {
+  const opts = { method, headers: {'Content-Type':'application/json'} };
+  if (state.token) opts.headers['Authorization'] = `Bearer ${state.token}`;
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(`${API}${path}`, opts);
+  return { res, data: await res.json() };
+}
+
+// ══════════════════════════════════════════════════════════════
+//  LOAD DATA
+// ══════════════════════════════════════════════════════════════
+async function loadAll() {
+  await Promise.all([
+    loadStats(), loadSites(), loadAlerts(), loadReports(),
+    state.user.role === 'admin' ? loadUsers() : Promise.resolve(),
+  ]);
+  renderDashboard();
+}
+
+async function loadStats()   { const {data} = await api('/stats');   state.stats   = data; }
+async function loadSites()   { const {data} = await api('/sites');   state.sites   = data.data || []; }
+async function loadAlerts()  { const {data} = await api('/alerts');  state.alerts  = data.data || []; }
+async function loadReports() { const {data} = await api('/reports'); state.reports = data.data || []; }
+async function loadUsers()   { const {data} = await api('/users');   state.users   = data.data || []; }
+
+// ══════════════════════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════════════════════
+const pageTitles = {
+  dashboard:'Dashboard', sites:'Planting Sites', 'site-detail':'Site Detail',
+  'add-site':'Register Site', reports:'Field Reports', 'submit-report':'Submit Report',
+  alerts:'Active Alerts', users:'Team Members', docs:'API Documentation',
+};
+
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+
+  const pageEl = document.getElementById(`page-${page}`);
+  if (pageEl) pageEl.classList.add('active');
+
+  const navEl = document.querySelector(`[data-page="${page}"]`);
+  if (navEl) navEl.classList.add('active');
+
+  document.getElementById('topbar-title').textContent = pageTitles[page] || page;
+  state.currentPage = page;
+
+  if (page === 'sites')         renderSitesPage();
+  if (page === 'reports')       renderReportsPage();
+  if (page === 'alerts')        renderAlertsPage();
+  if (page === 'users')         renderUsersPage();
+  if (page === 'submit-report') populateSiteSelect();
+}
+
+// ══════════════════════════════════════════════════════════════
+//  DASHBOARD RENDER
+// ══════════════════════════════════════════════════════════════
+function renderDashboard() {
+  const s = state.stats?.summary;
+  if (!s) return;
+
+  // Stats cards
+  document.getElementById('s-sites').textContent    = s.total_sites;
+  document.getElementById('s-active').textContent   = `${s.active_sites} active · ${s.complete_sites} complete`;
+  document.getElementById('s-planted').textContent  = s.total_planted.toLocaleString();
+  document.getElementById('s-progress').textContent = `${s.overall_progress}% of ${s.total_target.toLocaleString()} target`;
+  document.getElementById('s-survival').textContent = `${s.overall_survival}%`;
+  document.getElementById('s-surviving').textContent= `${s.total_surviving?.toLocaleString() || '—'} surviving`;
+  document.getElementById('s-alerts').textContent   = s.open_alerts;
+
+  const alertCard = document.getElementById('s-alert-card');
+  alertCard.className = 'stat-card fade-in ' + (s.open_alerts > 0 ? 'danger' : '');
+  document.getElementById('alert-badge').textContent = s.open_alerts || '';
+  document.getElementById('alert-badge').style.display = s.open_alerts ? 'inline' : 'none';
+
+  // Sites table
+  const tbody = document.getElementById('dashboard-sites-tbody');
+  tbody.innerHTML = state.sites.slice(0,6).map(site => `
+    <tr style="cursor:pointer" onclick="viewSite('${site.id}')">
+      <td>
+        <div style="font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700">${site.name}</div>
+        <div style="font-size:.78rem;color:var(--muted)">${site.county}</div>
+      </td>
+      <td style="min-width:160px">
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill ${site.progress_pct<50?'warn':''}" style="width:${Math.min(site.progress_pct,100)}%"></div></div>
+          <span class="progress-pct">${site.progress_pct}%</span>
+        </div>
+      </td>
+      <td>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:.82rem;color:${site.survival_rate<85?'var(--danger)':'var(--moss)'}">${site.survival_rate}%</span>
+      </td>
+      <td>${statusBadge(site.status, site.alert)}</td>
+    </tr>
+  `).join('');
+
+  // County chart
+  const maxPlanted = Math.max(...(state.stats.by_county?.map(c=>c.planted)||[1]));
+  document.getElementById('county-chart').innerHTML = (state.stats.by_county||[]).map(c => `
+    <div class="county-row">
+      <span class="county-name">${c.county}</span>
+      <div class="county-bar-wrap">
+        <div class="county-bar" style="width:${Math.max((c.planted/maxPlanted)*100,4)}%">
+          <span style="font-size:.65rem;color:var(--bg);font-family:'Syne',sans-serif;font-weight:700">${c.planted>200?c.planted.toLocaleString():''}</span>
+        </div>
+      </div>
+      <span class="county-count">${c.planted.toLocaleString()} 🌳</span>
+    </div>
+  `).join('');
+
+  // Dashboard alerts
+  const alertsEl = document.getElementById('dashboard-alerts-list');
+  document.getElementById('alert-count-badge').textContent = state.alerts.length;
+  if (state.alerts.length === 0) {
+    alertsEl.innerHTML = '<div style="color:var(--moss);font-size:.9rem">✅ No active alerts</div>';
+  } else {
+    alertsEl.innerHTML = state.alerts.slice(0,3).map(a => `
+      <div style="padding:.6rem 0;border-bottom:1px solid var(--border)">
+        <div style="font-size:.82rem;font-family:'Syne',sans-serif;font-weight:700;color:${a.severity==='danger'?'var(--danger)':'var(--warn)'}">⚠️ ${a.site_name||a.site_id}</div>
+        <div style="font-size:.82rem;color:var(--muted);margin-top:.2rem">${a.message}</div>
+      </div>
+    `).join('');
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+//  SITES PAGE
+// ══════════════════════════════════════════════════════════════
+function renderSitesPage() {
+  const search  = document.getElementById('sites-search')?.value.toLowerCase()   || '';
+  const status  = document.getElementById('sites-status-filter')?.value           || '';
+  const county  = document.getElementById('sites-county-filter')?.value           || '';
+  const alertF  = document.getElementById('sites-alert-filter')?.value            || '';
+
+  let sites = [...state.sites];
+  if (search)  sites = sites.filter(s => s.name.toLowerCase().includes(search) || s.county.toLowerCase().includes(search));
+  if (status)  sites = sites.filter(s => s.status === status);
+  if (county)  sites = sites.filter(s => s.county === county);
+  if (alertF)  sites = sites.filter(s => s.alert !== null);
+
+  const tbody = document.getElementById('sites-tbody');
+  if (sites.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8"><div class="empty"><div class="empty-icon">🌱</div><div class="empty-text">No sites found</div></div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = sites.map(site => `
+    <tr>
+      <td>
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:.88rem">${site.name}</div>
+        <div style="font-size:.75rem;color:var(--muted)">${typeName(site.type)}</div>
+      </td>
+      <td style="font-size:.85rem">${site.county}</td>
+      <td style="font-size:.78rem;color:var(--muted)">${typeName(site.type)}</td>
+      <td style="min-width:160px">
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill ${site.progress_pct<40?'danger':site.progress_pct<70?'warn':''}" style="width:${Math.min(site.progress_pct,100)}%"></div></div>
+          <span class="progress-pct">${site.progress_pct}%</span>
+        </div>
+        <div style="font-size:.72rem;color:var(--muted);margin-top:.2rem">${site.planted.toLocaleString()} / ${site.target_trees.toLocaleString()}</div>
+      </td>
+      <td>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:.85rem;font-weight:600;color:${site.survival_rate<85?'var(--danger)':site.survival_rate<90?'var(--warn)':'var(--moss)'}">${site.survival_rate}%</span>
+      </td>
+      <td style="font-size:.82rem;color:var(--muted)">${site.last_updated}</td>
+      <td>${statusBadge(site.status, site.alert)}</td>
+      <td>
+        <button class="btn btn-outline btn-sm" onclick="viewSite('${site.id}')">View</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function viewSite(id) {
+  const site = state.sites.find(s => s.id === id);
+  if (!site) return;
+
+  const canEdit = ['admin','officer','ngo'].includes(state.user?.role);
+
+  document.getElementById('site-detail-content').innerHTML = `
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem">
+      <div>
+        <h2 style="font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;margin-bottom:.25rem">${site.name}</h2>
+        <div style="color:var(--muted);font-size:.9rem">📍 ${site.sub_county ? site.sub_county+', ':''} ${site.county} &nbsp;·&nbsp; ${typeName(site.type)}</div>
+      </div>
+      <div style="display:flex;gap:.75rem;align-items:center">
+        ${statusBadge(site.status, site.alert)}
+        ${canEdit ? `<button class="btn btn-primary btn-sm" onclick="navigate('submit-report');document.getElementById('rpt-site').value='${id}'">+ Report</button>` : ''}
+      </div>
+    </div>
+
+    ${site.alert ? `<div class="alert-item ${site.alert==='survival_rate_low'?'danger':'warning'}" style="margin-bottom:1.5rem"><div class="alert-dot"></div><div class="alert-msg">⚠️ Alert: ${alertTypeName(site.alert)}<div class="alert-meta">This site has an automatic alert that requires attention.</div></div></div>` : ''}
+
+    <div class="site-detail-grid">
+      <div class="detail-block">
+        <div class="detail-label">Trees Planted</div>
+        <div class="big-number">${site.planted.toLocaleString()}</div>
+        <div style="color:var(--muted);font-size:.85rem">of ${site.target_trees.toLocaleString()} target</div>
+        <div style="margin-top:.75rem">
+          <div class="progress-bar" style="height:8px"><div class="progress-fill" style="width:${Math.min(site.progress_pct,100)}%"></div></div>
+          <div style="margin-top:.4rem;font-size:.82rem;color:var(--sage)">${site.progress_pct}% complete</div>
+        </div>
+      </div>
+      <div class="detail-block">
+        <div class="detail-label">Survival Rate</div>
+        <div class="big-number" style="color:${site.survival_rate<85?'var(--danger)':site.survival_rate<90?'var(--warn)':'var(--moss)'}">${site.survival_rate}%</div>
+        <div style="color:var(--muted);font-size:.85rem">${site.surviving.toLocaleString()} surviving trees</div>
+        <div style="margin-top:.5rem;font-size:.82rem;color:var(--muted)">Threshold: 85% minimum</div>
+      </div>
+    </div>
+
+    <div class="site-detail-grid" style="grid-template-columns:repeat(4,1fr)">
+      <div class="detail-block"><div class="detail-label">Area</div><div class="detail-value">${site.area_ha} ha</div></div>
+      <div class="detail-block"><div class="detail-label">Officer</div><div class="detail-value">${site.officer_name}</div></div>
+      <div class="detail-block"><div class="detail-label">Start Date</div><div class="detail-value">${site.start_date}</div></div>
+      <div class="detail-block"><div class="detail-label">Target Date</div><div class="detail-value">${site.target_date||'—'}</div></div>
+    </div>
+
+    ${site.species?.length ? `
+      <div style="margin-bottom:1.5rem">
+        <div class="detail-label" style="margin-bottom:.5rem">Species</div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">${site.species.map(s=>`<span class="badge badge-active">${s}</span>`).join('')}</div>
+      </div>` : ''}
+
+    ${site.notes ? `<div class="detail-block" style="margin-bottom:1.5rem"><div class="detail-label">Notes</div><div style="font-size:.92rem;margin-top:.3rem">${site.notes}</div></div>` : ''}
+
+    <div style="font-size:.8rem;color:var(--muted);font-family:'Syne',sans-serif">Last updated: ${site.last_updated} &nbsp;·&nbsp; Coordinates: ${site.lat}, ${site.lng}</div>
+  `;
+
+  navigate('site-detail');
+}
+
+// ══════════════════════════════════════════════════════════════
+//  REPORTS PAGE
+// ══════════════════════════════════════════════════════════════
+function renderReportsPage() {
+  const el = document.getElementById('reports-list');
+  if (!state.reports.length) { el.innerHTML = '<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">No reports yet</div></div>'; return; }
+
+  el.innerHTML = state.reports.map(r => `
+    <div class="report-card">
+      <div class="report-header">
+        <div>
+          <div class="report-site">${r.site_name || r.site_id}</div>
+          <div style="font-size:.78rem;color:var(--muted);font-family:'Syne',sans-serif">by ${r.officer_name || r.officer_id}</div>
+        </div>
+        <span class="report-date">${r.date}</span>
+      </div>
+      <div class="report-stats">
+        <div class="report-stat">🌱 Planted today: <span>${r.trees_planted_today}</span></div>
+        <div class="report-stat">💀 Died: <span style="color:${r.trees_died>0?'var(--coral)':'var(--muted)'}">${r.trees_died}</span></div>
+        <div class="report-stat">🌤️ ${r.weather||'—'}</div>
+        <div class="report-stat">📸 ${r.photos_count} photos</div>
+      </div>
+      ${r.challenges && r.challenges !== 'None' ? `<div class="report-challenge">⚠️ ${r.challenges}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════════════════════════
+//  SUBMIT REPORT
+// ══════════════════════════════════════════════════════════════
+function populateSiteSelect() {
+  const sel = document.getElementById('rpt-site');
+  sel.innerHTML = state.sites.map(s => `<option value="${s.id}">${s.name} (${s.county})</option>`).join('');
+}
+
+async function submitReport() {
+  const msgEl = document.getElementById('report-msg');
+  const errEl = document.getElementById('report-err');
+  msgEl.style.display = errEl.style.display = 'none';
+
+  const body = {
+    site_id:             document.getElementById('rpt-site').value,
+    trees_planted_today: parseInt(document.getElementById('rpt-planted').value),
+    trees_died:          parseInt(document.getElementById('rpt-died').value) || 0,
+    weather:             document.getElementById('rpt-weather').value,
+    soil_condition:      document.getElementById('rpt-soil').value,
+    challenges:          document.getElementById('rpt-challenges').value,
+    photos_count:        parseInt(document.getElementById('rpt-photos').value)||0,
+  };
+
+  if (!body.site_id || isNaN(body.trees_planted_today)) {
+    errEl.textContent = 'Please select a site and enter trees planted today'; errEl.style.display = 'block'; return;
+  }
+
+  try {
+    const {res, data} = await api('/reports','POST',body);
+    if (!res.ok) { errEl.textContent = data.error; errEl.style.display = 'block'; return; }
+
+    msgEl.textContent = `✅ Report submitted! Site now shows ${data.site.planted.toLocaleString()} trees planted (${data.site.survival_rate}% survival).`;
+    msgEl.style.display = 'block';
+    await Promise.all([loadSites(), loadReports(), loadAlerts(), loadStats()]);
+    toast('Report submitted successfully!', 'success');
+  } catch {
+    errEl.textContent = 'Connection error. Is the backend running?'; errEl.style.display = 'block';
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+//  ADD SITE
+// ══════════════════════════════════════════════════════════════
+async function submitNewSite() {
+  const msgEl = document.getElementById('add-site-msg');
+  const errEl = document.getElementById('add-site-err');
+  msgEl.style.display = errEl.style.display = 'none';
+
+  const body = {
+    name:         document.getElementById('ns-name').value.trim(),
+    county:       document.getElementById('ns-county').value,
+    sub_county:   document.getElementById('ns-sub').value,
+    type:         document.getElementById('ns-type').value,
+    target_trees: document.getElementById('ns-target').value,
+    area_ha:      document.getElementById('ns-area').value,
+    lat:          document.getElementById('ns-lat').value,
+    lng:          document.getElementById('ns-lng').value,
+    start_date:   document.getElementById('ns-start').value,
+    target_date:  document.getElementById('ns-end').value,
+    species:      document.getElementById('ns-species').value.split(',').map(s=>s.trim()).filter(Boolean),
+    notes:        document.getElementById('ns-notes').value,
+  };
+
+  if (!body.name || !body.county || !body.type || !body.target_trees || !body.lat || !body.lng || !body.start_date) {
+    errEl.textContent = 'Please fill in all required (*) fields'; errEl.style.display = 'block'; return;
+  }
+
+  try {
+    const {res, data} = await api('/sites','POST',body);
+    if (!res.ok) { errEl.textContent = data.error; errEl.style.display = 'block'; return; }
+
+    msgEl.textContent = `✅ Site "${data.name}" registered with ID ${data.id}`;
+    msgEl.style.display = 'block';
+    await loadSites();
+    toast('Site registered!', 'success');
+  } catch {
+    errEl.textContent = 'Connection error.'; errEl.style.display = 'block';
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+//  ALERTS
+// ══════════════════════════════════════════════════════════════
+function renderAlertsPage() {
+  const el = document.getElementById('alerts-list-full');
+  document.getElementById('alerts-page-count').textContent = state.alerts.length;
+
+  if (!state.alerts.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">✅</div><div class="empty-text">No active alerts — all sites are performing well!</div></div>';
+    return;
+  }
+
+  const canResolve = ['admin','officer','ngo'].includes(state.user?.role);
+
+  el.innerHTML = state.alerts.map(a => `
+    <div class="alert-item ${a.severity}">
+      <div class="alert-dot"></div>
+      <div class="alert-msg" style="flex:1">
+        <strong>${a.site_name || a.site_id}</strong> · ${a.county || ''}
+        <div style="margin-top:.3rem">${a.message}</div>
+        <div class="alert-meta">${new Date(a.created_at).toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'})}</div>
+      </div>
+      ${canResolve ? `<button class="btn btn-outline btn-sm" onclick="resolveAlert('${a.id}')">Resolve</button>` : ''}
+    </div>
+  `).join('');
+}
+
+async function resolveAlert(id) {
+  const {res} = await api(`/alerts/${id}/resolve`, 'PATCH');
+  if (res.ok) { await Promise.all([loadAlerts(), loadSites(), loadStats()]); renderAlertsPage(); renderDashboard(); toast('Alert resolved','success'); }
+}
+
+// ══════════════════════════════════════════════════════════════
+//  USERS
+// ══════════════════════════════════════════════════════════════
+function renderUsersPage() {
+  const tbody = document.getElementById('users-tbody');
+  tbody.innerHTML = state.users.map(u => `
+    <tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:.75rem">
+          <div style="width:32px;height:32px;border-radius:50%;background:var(--moss);color:var(--bg);font-family:'Syne',sans-serif;font-size:.75rem;font-weight:800;display:flex;align-items:center;justify-content:center">${u.avatar||u.name.slice(0,2)}</div>
+          <span style="font-family:'Syne',sans-serif;font-size:.88rem;font-weight:700">${u.name}</span>
+        </div>
+      </td>
+      <td style="font-size:.85rem;color:var(--muted)">${u.email}</td>
+      <td><span class="badge ${u.role==='admin'?'badge-danger':u.role==='officer'?'badge-active':'badge-planning'}">${u.role}</span></td>
+      <td style="font-size:.85rem">${u.county||'—'}</td>
+      <td style="font-size:.82rem;color:var(--muted)">${u.joined}</td>
+    </tr>
+  `).join('');
+}
+
+function openAddUser()  { document.getElementById('add-user-modal').classList.add('open'); }
+function closeAddUser() { document.getElementById('add-user-modal').classList.remove('open'); }
+
+async function submitAddUser() {
+  const errEl = document.getElementById('add-user-err');
+  errEl.style.display = 'none';
+
+  const body = {
+    name:     document.getElementById('nu-name').value.trim(),
+    email:    document.getElementById('nu-email').value.trim(),
+    password: document.getElementById('nu-password').value,
+    role:     document.getElementById('nu-role').value,
+    county:   document.getElementById('nu-county').value,
+  };
+
+  if (!body.name || !body.email || !body.password) { errEl.textContent='Name, email & password required'; errEl.style.display='block'; return; }
+
+  const {res, data} = await api('/users','POST',body);
+  if (!res.ok) { errEl.textContent = data.error; errEl.style.display = 'block'; return; }
+
+  await loadUsers(); renderUsersPage(); closeAddUser(); toast('User created!','success');
+}
+
+// ══════════════════════════════════════════════════════════════
+//  DOCS TOGGLE
+// ══════════════════════════════════════════════════════════════
+function toggleSection(id) {
+  const el = document.getElementById(id);
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+// ══════════════════════════════════════════════════════════════
+//  UTILITIES
+// ══════════════════════════════════════════════════════════════
+function statusBadge(status, alert) {
+  if (alert) return `<span class="badge badge-danger">⚠️ Alert</span>`;
+  const map = {active:'badge-active',planning:'badge-planning',complete:'badge-complete'};
+  return `<span class="badge ${map[status]||'badge-planning'}">${status}</span>`;
+}
+
+function typeName(t) {
+  return ({forest_corridor:'Forest Corridor',urban_park:'Urban Park',road_corridor:'Road Corridor',wetland_mangrove:'Wetland / Mangrove',school_greening:'School Greening',community_garden:'Community Garden'})[t] || t;
+}
+
+function alertTypeName(t) {
+  return ({survival_rate_low:'Survival rate below 85%',behind_schedule:'Site is behind schedule'})[t] || t;
+}
+
+let toastTimer;
+function toast(msg, type='success') {
+  const el = document.getElementById('toast');
+  el.textContent = (type==='success'?'✅ ':'❌ ') + msg;
+  el.className = `show ${type}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.className = '', 3500);
+}
+
+// ══════════════════════════════════════════════════════════════
+//  INIT — try auto-login with public if backend available
+// ══════════════════════════════════════════════════════════════
+window.addEventListener('load', () => {
+  document.getElementById('ns-start').value = new Date().toISOString().split('T')[0];
+});
+</script>
+</body>
+</html>

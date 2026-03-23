@@ -1,0 +1,31 @@
+Options -Indexes
+
+<FilesMatch "\.(sql|env|log|sh)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+```
+
+4. Save the file (`Ctrl+S`)
+
+---
+
+### Then test again:
+```
+http://localhost/urban-greenspaces-backend/api/greenspaces/index.php
+```
+
+---
+
+If it's **still** 404, the issue is that Apache's `mod_rewrite` or `AllowOverride` isn't enabled. Let's also fix that:
+
+1. Open **XAMPP Control Panel**
+2. Next to **Apache**, click **"Config"**
+3. Click **"Apache (httpd.conf)"**
+4. Press `Ctrl+F` and search for:
+```
+AllowOverride None
+```
+5. Change **both instances** of `AllowOverride None` to:
+```
+AllowOverride All

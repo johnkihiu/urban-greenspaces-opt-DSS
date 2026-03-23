@@ -1,0 +1,11 @@
+# Ignore sensitive config
+config/db.php
+
+# Ignore XAMPP system files
+*.log
+*.bak
+
+# Ignore OS junk
+Thumbs.db
+.DS_Store
+ 

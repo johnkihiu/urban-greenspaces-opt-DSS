@@ -1,0 +1,16 @@
+{
+  "name": "kijani",
+  "version": "1.0.0",
+  "description": "> **Problem Solved:** Kenya's urban greening programmes have no centralised system to track tree planting progress, survival rates, and field officer activity across counties. Officers reported via paper forms and WhatsApp. Data was fragmented, inconsistent, and never aggregated. Kijani Kenya fixes this with a real-time web system accessible to admins, officers, NGO partners, and the public.",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}
